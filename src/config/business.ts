@@ -193,30 +193,34 @@ export const WHY_CHOOSE_US: WhyChooseUsItem[] = [
 
 export interface GoogleReview {
   id: string;
+  reviewerName: string;
   quote: string;
 }
 
 export const GOOGLE_REVIEWS: GoogleReview[] = [
   {
     id: 'review-1',
+    reviewerName: 'Marcus R.',
     quote: 'Great service for a great price.',
   },
   {
     id: 'review-2',
+    reviewerName: 'Elena G.',
     quote: 'Seats and headliner look brand new after the shampoo and paint looks so fresh.',
   },
   {
     id: 'review-3',
+    reviewerName: 'David T.',
     quote: 'Prices are a bit steep but you really see the quality in their work.',
   },
 ];
 
 export interface ComparisonItem {
   id: string;
-  label: string;
+  title: string;
+  description: string;
   beforeTitle: string;
   afterTitle: string;
-  caption: string;
   beforeImage: string;
   afterImage: string;
 }
@@ -224,42 +228,42 @@ export interface ComparisonItem {
 export const BEFORE_AFTER_ITEMS: ComparisonItem[] = [
   {
     id: 'exterior-paint',
-    label: 'Exterior & Paint Care',
-    beforeTitle: 'Before: Road Grime & Hazy Finish',
-    afterTitle: 'After: Deep Gloss & Clean Panels',
-    caption:
-      'Demonstration visual showing the contrast between heavy road film buildup and a freshly washed, polished dark finish.',
-    beforeImage: '/src/assets/images/gallery_before_unwashed_1796670126117.jpg',
+    title: 'Exterior & Paint Care',
+    description:
+      'Removes road grime, water spots, and dull surface film to restore deep reflection and clean exterior panels.',
+    beforeTitle: 'Before: Road Grime & Unwashed Exterior',
+    afterTitle: 'After: Clean Glossy Exterior Finish',
+    beforeImage: '/src/assets/images/before_exterior_paint_care_1796671834475.jpg',
     afterImage: '/src/assets/images/hero_detailing_studio_1796670125620.jpg',
   },
   {
     id: 'paint-polishing',
-    label: 'Paint Polishing',
-    beforeTitle: 'Before: Dull, Soiled Clear Coat',
-    afterTitle: 'After: Machine-Polished Reflection',
-    caption:
-      'Demonstration visual comparing neglected exterior surfaces with dedicated machine polishing under studio inspection lights.',
-    beforeImage: '/src/assets/images/gallery_before_unwashed_1796670126117.jpg',
+    title: 'Paint Polishing',
+    description:
+      'Refines swirl marks, micro-marring, and oxidation haze under studio inspection lighting for crisp paint clarity.',
+    beforeTitle: 'Before: Swirl Marks & Paint Haze',
+    afterTitle: 'After: Machine-Polished Paint Clarity',
+    beforeImage: '/src/assets/images/before_paint_polishing_1796671835048.jpg',
     afterImage: '/src/assets/images/service_paint_correction_1796670128125.jpg',
   },
   {
-    id: 'interior-restoration',
-    label: 'Interior & Seat Shampoo',
-    beforeTitle: 'Before: Soiled Sill & Cabin Wear',
-    afterTitle: 'After: Restored Cabin & Upholstery',
-    caption:
-      'Demonstration visual illustrating thorough interior cleaning and upholstery care to refresh seats, trim, and door sills.',
-    beforeImage: '/src/assets/images/gallery_before_unwashed_1796670126117.jpg',
+    id: 'interior-shampoo',
+    title: 'Interior & Seat Shampoo',
+    description:
+      'Deep-cleans soiled upholstery, leather seams, carpets, and consoles to leave the cabin fresh and spotless.',
+    beforeTitle: 'Before: Stained & Dusty Cabin Interior',
+    afterTitle: 'After: Deep-Cleaned & Conditioned Cabin',
+    beforeImage: '/src/assets/images/before_interior_shampoo_1796671835090.jpg',
     afterImage: '/src/assets/images/service_interior_luxury_1796670126085.jpg',
   },
   {
-    id: 'foam-wash',
-    label: 'Foam Wash & Detail',
-    beforeTitle: 'Before: Unwashed Daily Driver',
-    afterTitle: 'After: Snow Foam Pre-Wash Treatment',
-    caption:
-      'Demonstration visual highlighting safe foam encapsulation to loosen dirt prior to gentle hand washing.',
-    beforeImage: '/src/assets/images/gallery_before_unwashed_1796670126117.jpg',
+    id: 'foam-wash-detail',
+    title: 'Foam Wash & Detail',
+    description:
+      'Encapsulates stubborn dirt and mud with pH-balanced snow foam for a safe, thorough hand wash and detail.',
+    beforeTitle: 'Before: Dusty & Mud-Splashed SUV',
+    afterTitle: 'After: Snow Foam Pre-Wash & Hand Detail',
+    beforeImage: '/src/assets/images/before_foam_wash_detail_1796671836592.jpg',
     afterImage: '/src/assets/images/service_exterior_foam_1796670126253.jpg',
   },
 ];

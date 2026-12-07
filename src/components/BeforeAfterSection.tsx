@@ -1,19 +1,25 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { MoveHorizontal } from 'lucide-react';
-import { BEFORE_AFTER_ITEMS } from '../config/business';
+import { BEFORE_AFTER_ITEMS, ComparisonItem } from '../config/business';
 import { LUXURY_EASE, MOTION_TIMINGS, VIEWPORT_CONFIG } from '../config/motion';
 import { ResilientImage } from './ResilientImage';
 
-export const BeforeAfterSection: React.FC = () => {
-  const [activeIndex, setActiveIndex] = useState(0);
+interface ComparisonCardProps {
+  item: ComparisonItem;
+  index: number;
+  shouldReduceMotion: boolean | null;
+}
+
+const ComparisonCard: React.FC<ComparisonCardProps> = ({
+  item,
+  index,
+  shouldReduceMotion,
+}) => {
   const [sliderPosition, setSliderPosition] = useState(50);
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef<number | null>(null);
-  const shouldReduceMotion = useReducedMotion();
-
-  const currentItem = BEFORE_AFTER_ITEMS[activeIndex];
 
   useEffect(() => {
     return () => {
@@ -56,6 +62,111 @@ export const BeforeAfterSection: React.FC = () => {
   };
 
   return (
+    <motion.article
+      initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={VIEWPORT_CONFIG}
+      transition={{
+        duration: MOTION_TIMINGS.imageReveal,
+        delay: Math.min(index * 0.08, 0.24),
+        ease: LUXURY_EASE,
+      }}
+      className="bg-[#181818] border border-white/10 hover:border-[#FF6B00]/40 rounded-2xl p-3 sm:p-4 flex flex-col transition-colors duration-300"
+    >
+      {/* Interactive Comparison Viewport */}
+      <div
+        ref={containerRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        className="relative aspect-[4/3] w-full rounded-xl overflow-hidden select-none touch-none cursor-ew-resize bg-[#121212]"
+      >
+        {/* After Image (Base Layer) */}
+        <ResilientImage
+          src={item.afterImage}
+          alt={item.afterTitle}
+          className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+        />
+
+        {/* Before Image (Clipped Overlay Layer) */}
+        <div
+          className={`absolute inset-0 overflow-hidden pointer-events-none ${
+            isDragging ? '' : 'transition-[clip-path] duration-200 ease-out'
+          }`}
+          style={{ clipPath: `inset(0 ${100 - sliderPosition}% 0 0)` }}
+        >
+          <ResilientImage
+            src={item.beforeImage}
+            alt={item.beforeTitle}
+            className="w-full h-full object-cover object-center"
+          />
+        </div>
+
+        {/* Clear BEFORE and AFTER Labels */}
+        <div className="pointer-events-none absolute top-3.5 left-3.5 z-10 bg-[#080808]/90 backdrop-blur-sm border border-white/20 px-3 py-1 rounded text-[11px] font-bold uppercase tracking-widest text-white shadow">
+          BEFORE
+        </div>
+        <div className="pointer-events-none absolute top-3.5 right-3.5 z-10 bg-[#FF6B00] px-3 py-1 rounded text-[11px] font-bold uppercase tracking-widest text-white shadow">
+          AFTER
+        </div>
+
+        {/* Vertical Divider & Draggable Handle */}
+        <div
+          className={`pointer-events-none absolute inset-y-0 z-20 w-0.5 bg-[#FF6B00] shadow-[0_0_14px_rgba(255,107,0,0.75)] ${
+            isDragging ? '' : 'transition-[left] duration-200 ease-out'
+          }`}
+          style={{ left: `${sliderPosition}%` }}
+        >
+          <div
+            className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#FF6B00] border-2 border-white text-white flex items-center justify-center shadow-xl transition-transform duration-200 ${
+              isDragging ? 'scale-110' : 'scale-100'
+            }`}
+          >
+            <MoveHorizontal className="w-5 h-5" aria-hidden="true" />
+          </div>
+        </div>
+
+        {/* Accessible Keyboard Range Control */}
+        <input
+          type="range"
+          min={4}
+          max={96}
+          value={Math.round(sliderPosition)}
+          onChange={(e) => setSliderPosition(Number(e.target.value))}
+          aria-label={`Before and after comparison slider for ${item.title}`}
+          className="sr-only focus:not-sr-only focus:absolute focus:bottom-3 focus:left-3 focus:z-30"
+        />
+      </div>
+
+      {/* Card Footer Info */}
+      <div className="px-2 pt-4 pb-2 flex flex-col flex-1 justify-between gap-2">
+        <div>
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="font-display font-bold uppercase text-2xl tracking-tight text-white">
+              {item.title}
+            </h3>
+            <span className="font-mono tabular-nums text-[11px] uppercase tracking-wider text-[#A5A5A5] shrink-0">
+              Drag to Compare
+            </span>
+          </div>
+          <p className="mt-1.5 text-sm text-[#A5A5A5] leading-relaxed">
+            {item.description}
+          </p>
+        </div>
+
+        <p className="pt-2 border-t border-white/10 text-[11px] text-[#A5A5A5]/80">
+          Illustrative example imagery · Not real customer results
+        </p>
+      </div>
+    </motion.article>
+  );
+};
+
+export const BeforeAfterSection: React.FC = () => {
+  const shouldReduceMotion = useReducedMotion();
+
+  return (
     <section id="gallery" className="py-20 md:py-28 bg-[#080808]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
@@ -64,7 +175,7 @@ export const BeforeAfterSection: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={VIEWPORT_CONFIG}
           transition={{ duration: MOTION_TIMINGS.textReveal, ease: LUXURY_EASE }}
-          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10"
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12"
         >
           <div>
             <div className="flex items-center gap-3 mb-3">
@@ -79,140 +190,22 @@ export const BeforeAfterSection: React.FC = () => {
           </div>
 
           <p className="text-sm sm:text-base text-[#A5A5A5] max-w-md leading-relaxed">
-            Drag the comparison handle to inspect exterior detailing, paint polishing, upholstery
-            shampooing, and cabin restoration results.
+            Drag the slider on any service below to compare before and after detailing stages.
+            Shown with illustrative example imagery until verified customer photos are provided.
           </p>
         </motion.div>
 
-        {/* Interactive Category Switcher */}
-        <motion.div
-          initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={VIEWPORT_CONFIG}
-          transition={{ duration: MOTION_TIMINGS.fadeIn, ease: LUXURY_EASE }}
-          role="tablist"
-          aria-label="Comparison categories"
-          className="flex flex-wrap items-center gap-2 mb-8"
-        >
-          {BEFORE_AFTER_ITEMS.map((item, idx) => {
-            const isActive = idx === activeIndex;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => {
-                  setActiveIndex(idx);
-                  setSliderPosition(50);
-                }}
-                className={`px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold tracking-wide transition-all duration-300 ease-out whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B00] ${
-                  isActive
-                    ? 'bg-[#FF6B00] text-white shadow-md shadow-[#FF6B00]/20'
-                    : 'bg-[#181818] text-[#A5A5A5] border border-white/10 hover:text-white hover:border-[#FF6B00]/50'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </motion.div>
-
-        {/* Interactive Before / After Comparison Slider */}
-        <motion.div
-          initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={VIEWPORT_CONFIG}
-          transition={{ duration: MOTION_TIMINGS.imageReveal, ease: LUXURY_EASE }}
-          className="bg-[#181818] border border-white/10 rounded-2xl p-3 sm:p-4"
-        >
-          <div
-            ref={containerRef}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
-            className="relative aspect-[16/10] sm:aspect-[16/9] w-full rounded-xl overflow-hidden select-none touch-none cursor-ew-resize bg-[#121212]"
-          >
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentItem.id}
-                initial={{ opacity: 0.35 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0.35 }}
-                transition={{ duration: 0.35, ease: LUXURY_EASE }}
-                className="absolute inset-0"
-              >
-                {/* After Image (Base Layer) */}
-                <ResilientImage
-                  src={currentItem.afterImage}
-                  alt={currentItem.afterTitle}
-                  loading="eager"
-                  className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-                />
-
-                {/* Before Image (Clipped Overlay Layer) */}
-                <div
-                  className={`absolute inset-0 overflow-hidden pointer-events-none ${
-                    isDragging ? '' : 'transition-[clip-path] duration-200 ease-out'
-                  }`}
-                  style={{ clipPath: `inset(0 ${100 - sliderPosition}% 0 0)` }}
-                >
-                  <ResilientImage
-                    src={currentItem.beforeImage}
-                    alt={currentItem.beforeTitle}
-                    loading="eager"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              </motion.div>
-            </AnimatePresence>
-
-            {/* Corner Labels */}
-            <div className="pointer-events-none absolute top-4 left-4 z-10 bg-[#080808]/85 backdrop-blur-sm border border-white/15 px-3 py-1.5 rounded text-xs font-semibold uppercase tracking-wider text-white">
-              Before
-            </div>
-            <div className="pointer-events-none absolute top-4 right-4 z-10 bg-[#FF6B00] px-3 py-1.5 rounded text-xs font-semibold uppercase tracking-wider text-white">
-              After
-            </div>
-
-            {/* Vertical Divider & Handle */}
-            <div
-              className={`pointer-events-none absolute inset-y-0 z-20 w-0.5 bg-[#FF6B00] shadow-[0_0_14px_rgba(255,107,0,0.7)] ${
-                isDragging ? '' : 'transition-[left] duration-200 ease-out'
-              }`}
-              style={{ left: `${sliderPosition}%` }}
-            >
-              <div
-                className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#FF6B00] border-2 border-white text-white flex items-center justify-center shadow-xl transition-transform duration-200 ${
-                  isDragging ? 'scale-110' : 'scale-100'
-                }`}
-              >
-                <MoveHorizontal className="w-5 h-5" aria-hidden="true" />
-              </div>
-            </div>
-
-            {/* Accessible Keyboard Range Control */}
-            <input
-              type="range"
-              min={4}
-              max={96}
-              value={Math.round(sliderPosition)}
-              onChange={(e) => setSliderPosition(Number(e.target.value))}
-              aria-label={`Before and after comparison slider for ${currentItem.label}`}
-              className="sr-only focus:not-sr-only focus:absolute focus:bottom-4 focus:left-4 focus:z-30"
+        {/* All Four Before & After Comparison Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+          {BEFORE_AFTER_ITEMS.map((item, idx) => (
+            <ComparisonCard
+              key={item.id}
+              item={item}
+              index={idx}
+              shouldReduceMotion={shouldReduceMotion}
             />
-          </div>
-
-          <div className="mt-4 px-2 pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <p className="text-sm font-medium text-white">{currentItem.caption}</p>
-            </div>
-            <p className="text-xs text-[#A5A5A5] shrink-0">
-              Demonstration imagery · Actual client photos pending owner upload
-            </p>
-          </div>
-        </motion.div>
+          ))}
+        </div>
       </div>
     </section>
   );
