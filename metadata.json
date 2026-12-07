@@ -1,0 +1,6 @@
+{
+  "name": "Houston Car Salon",
+  "description": "Discover Houston Car Salon for professional car washing, interior cleaning, car detailing, and vehicle care in Houston, Texas. Contact us to explore services and booking options.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
